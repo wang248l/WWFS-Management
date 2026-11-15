@@ -9,6 +9,7 @@ import ResolveIssueButton from "./_components/ResolveIssueButton";
 import PixelOffice, { type PixelRoom } from "./_components/PixelOffice";
 import SphLoginCard from "./_components/SphLoginCard";
 import { getSph, publicView } from "@/lib/sph";
+import { loadAnswers, loadStrategy } from "@/lib/strategy";
 
 export const dynamic = "force-dynamic";
 
@@ -30,8 +31,11 @@ function ago(d: Date) {
 }
 
 export default async function Lobby() {
-  const [{ departments, handoffCount, needs, human }, promo, sph] = await Promise.all([loadOffice(), loadPromo(), getSph("wallace")]);
+  const [{ departments, handoffCount, needs, human }, promo, sph, strategy, answers] = await Promise.all([loadOffice(), loadPromo(), getSph("wallace"), loadStrategy(), loadAnswers()]);
   const sphAmelia = await getSph("amelia"); // 2026-11-25: Amelia 视频号 also logs in by QR from Omen
+  const openDecisions = strategy ? (strategy.decisions || []).filter((d) => answers[`${strategy.week}:${d.id}`]?.choice === undefined).length : 0;
+  const bossTasks = strategy ? (strategy.tasks || []).filter((t) => t.lane !== "agent") : [];
+  const bossDone = strategy ? bossTasks.filter((t) => answers[`${strategy.week}:${t.id}`]?.done).length : 0;
   const officeAgents = departments.flatMap((d) => d.agents);
   const active = officeAgents.filter((a) => a.active);
   const onDuty = active.filter((a) => a.status === "ok").length;
@@ -152,6 +156,20 @@ export default async function Lobby() {
       <SphLoginCard initial={publicView(sph, "wallace")} />
       {/* 2026-11-25：Amelia 视频号用她自己的微信扫（Omen 单独的 Chrome profile） */}
       <SphLoginCard initial={publicView(sphAmelia, "amelia")} />
+      {strategy && (
+        <Link href="/strategy" className="rise desk-card block rounded-2xl bg-gradient-to-r from-stone-900 via-stone-800 to-blue-800 text-white px-5 py-4">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="text-2xl">🎯</span>
+            <div className="flex-1 min-w-[12rem]">
+              <div className="text-xs text-stone-300">本周战略 · {strategy.week} · AI 战略官 Kai</div>
+              <div className="text-lg font-bold leading-snug">{strategy.theme}</div>
+            </div>
+            <span className="rounded-lg bg-white/10 px-3 py-1.5 text-sm">你的任务 {bossDone}/{bossTasks.length}</span>
+            {openDecisions > 0 && <span className="rounded-lg bg-red-500 px-3 py-1.5 text-sm font-semibold">{openDecisions} 件等你拍板</span>}
+            <span className="text-sm text-stone-300">进作战室 →</span>
+          </div>
+        </Link>
+      )}
 
       <div className="rise">
         <PixelOffice rooms={rooms} />

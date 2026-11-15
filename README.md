@@ -11,6 +11,7 @@
 > - `POST /api/agents/sph {"account":"wallace","status":"need_scan|logged_in|expired|error","qr":"<PNG base64>","note","host"}`
 >   视频号助手登录：Omen 推二维码截图，首页「视频号扫码」卡片实时显示（每 4 秒刷新）；扫码成功推 `logged_in`，卡片变「今日已登录 HH:MM」（UTC-6）。
 >   `GET /api/agents/sph?account=wallace` → `refreshRequested=true` 表示 Wallace 在首页点了「换一张二维码」，脚本重新截图推一次。
+> - `GET /api/agents/strategy` 战略官 Kai 拿全公司反馈；`POST /api/agents/strategy {"strategy":{...}}` 交本周战略（显示在 `/strategy` 战略作战室，AI 员工的任务自动变成看板上的 🎯 卡）。规则在项目文件 strategy/AI战略官Kai_规则.md
 
 ## 原 README：管理驾驶舱
 
